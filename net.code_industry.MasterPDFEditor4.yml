@@ -1,0 +1,51 @@
+app-id: net.code_industry.MasterPDFEditor4
+runtime: org.kde.Platform
+runtime-version: '5.15-25.08'
+sdk: org.kde.Sdk
+command: net.code_industry.MasterPDFEditor4
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+  - --filesystem=home
+  - --talk-name=org.freedesktop.FileManager1
+modules:
+  - name: masterpdfeditor4
+    buildsystem: simple
+    build-commands:
+      - install -d /app/masterpdfeditor4 /app/bin /app/lib
+      - cp -a masterpdfeditor4 stamps templates lang fonts /app/masterpdfeditor4/
+      - install -Dm644 license.txt /app/share/licenses/net.code_industry.MasterPDFEditor4/LICENSE
+      - install -Dm644 masterpdfeditor4.png /app/share/icons/hicolor/128x128/apps/net.code_industry.MasterPDFEditor4.png
+      - sed -i -e 's|^Exec=.*|Exec=net.code_industry.MasterPDFEditor4 %f|' -e '/^Path=/d' -e 's|^Icon=.*|Icon=net.code_industry.MasterPDFEditor4|' masterpdfeditor4.desktop
+      - install -Dm644 masterpdfeditor4.desktop /app/share/applications/net.code_industry.MasterPDFEditor4.desktop
+      - install -Dm644 net.code_industry.MasterPDFEditor4.appdata.xml /app/share/appdata/net.code_industry.MasterPDFEditor4.appdata.xml
+      - |
+        cat > sane.c <<'EOS'
+        typedef int SANE_Status,SANE_Int,SANE_Bool; typedef void* SANE_Handle; typedef const char* SANE_String_Const; typedef void* SANE_Auth_Callback;
+        SANE_Status sane_init(SANE_Int *v,SANE_Auth_Callback a){(void)a;if(v)*v=0;return 1;} void sane_exit(void){}
+        SANE_Status sane_get_devices(const void *d[],SANE_Bool l){(void)d;(void)l;return 1;} SANE_Status sane_open(SANE_String_Const n,SANE_Handle *h){(void)n;if(h)*h=0;return 1;}
+        void sane_close(SANE_Handle h){(void)h;} const char *sane_strstatus(SANE_Status s){(void)s;return "SANE unsupported";}
+        EOS
+        cc -shared -fPIC -Wl,-soname,libsane.so.1 -o /app/lib/libsane.so.1 sane.c
+      - |
+        cat > /app/bin/net.code_industry.MasterPDFEditor4 <<'EOS'
+        #!/bin/sh
+        APPDIR=/app/masterpdfeditor4
+        export QT_XKB_CONFIG_ROOT=/usr/share/X11/xkb
+        export LD_LIBRARY_PATH="/app/lib:$APPDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export QT_QPA_PLATFORMTHEME=
+        unset SESSION_MANAGER
+        cd "$APPDIR"
+        exec "$APPDIR/masterpdfeditor4" "$@"
+        EOS
+        chmod 0755 /app/bin/net.code_industry.MasterPDFEditor4 /app/masterpdfeditor4/masterpdfeditor4
+        chmod 0644 /app/lib/libsane.so.1
+    sources:
+      - type: archive
+        url: https://code-industry.net/public/master-pdf-editor-4.3.89_qt5.amd64.tar.gz
+        sha256: ac77db75bcc5f2bce21d98a55c07176e15682b0abe5a83708c53d38721fdab4c
+      - type: file
+        path: net.code_industry.MasterPDFEditor4.appdata.xml
