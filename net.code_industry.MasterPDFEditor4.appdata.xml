@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>net.code_industry.MasterPDFEditor4</id>
+  <name>Master PDF Editor 4</name>
+  <summary>Edit PDF documents</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Master PDF Editor 4 is a desktop application for viewing and editing PDF documents.</p>
+  </description>
+  <launchable type="desktop-id">net.code_industry.MasterPDFEditor4.desktop</launchable>
+</component>
